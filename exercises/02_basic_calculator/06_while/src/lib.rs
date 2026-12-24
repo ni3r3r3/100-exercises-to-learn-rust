@@ -4,7 +4,16 @@ pub fn factorial(n: u32) -> u32 {
     // interprets as "I'll get back to this later", thus
     // suppressing type errors.
     // It panics at runtime.
-    todo!()
+    // todo!()
+    let mut acc:u32 = 1;
+    let mut n2:u32 = n;
+
+    while n2 > 0 {
+        acc *= n2;
+        n2-=1;
+    }
+    // print!("{}", acc);
+    acc
 }
 
 #[cfg(test)]
