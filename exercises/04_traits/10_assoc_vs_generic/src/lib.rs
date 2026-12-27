@@ -12,6 +12,42 @@
 // interested in learning more about it.
 // You don't have to though: it's perfectly okay to write three separate
 // implementations manually. Venture further only if you're curious.
+trait Power<Rhs> {
+    fn power(self, n: Rhs) -> Self;
+}
+
+// impl Power<u16> for u32 {
+//     fn power(self, mut n: u16) -> u32 {
+//         let mut result = 1u32;
+//         let mut base = self;
+//         while n > 0 {
+//             if n & 1 == 1 {
+//                 result = result.wrapping_mul(base);
+//             }
+//             base = base.wrapping_mul(base);
+//             n >>= 1;
+//         }
+//         result
+//     }
+// }
+
+impl Power<u16> for u32 {
+    fn power(self, n: u16) -> u32 {
+        self.pow(n as u32)
+    }
+}
+
+impl Power<u32> for u32 {
+    fn power(self, n: u32) -> u32 {
+        self.pow(n)
+    }
+}
+
+impl Power<&u32> for u32 {
+    fn power(self, n: &u32) -> u32 {
+        self.pow(*n)
+    }
+}
 
 #[cfg(test)]
 mod tests {
