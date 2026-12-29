@@ -4,7 +4,6 @@
 //  https://doc.rust-lang.org/std/fmt/index.html#write
 
 use std::fmt;
-
 enum TicketNewError {
     TitleError(String),
     DescriptionError(String),
