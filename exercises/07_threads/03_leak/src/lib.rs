@@ -6,7 +6,22 @@
 use std::thread;
 
 pub fn sum(v: Vec<i32>) -> i32 {
-    todo!()
+    let slice: &'static mut [i32] = Vec::leak(v);
+
+    let mid = slice.len() / 2;
+
+    let first_half = &slice[..mid];
+    let second_half = &slice[mid..];
+
+    let handle1 = thread::spawn(move || {
+        first_half.iter().sum::<i32>()
+    });
+
+    let handle2 = thread::spawn(move || {
+        second_half.iter().sum::<i32>()
+    });
+
+    handle1.join().unwrap() + handle2.join().unwrap()
 }
 
 #[cfg(test)]
