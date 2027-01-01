@@ -3,14 +3,40 @@
 //  the `Display` representation of the `reply` argument as a response.
 use std::fmt::Display;
 use tokio::io::AsyncWriteExt;
+use std::sync::Arc;
 use tokio::net::TcpListener;
+
+async fn serve<T>(listener: TcpListener, reply: Arc<T>)
+where
+    T: Display + Send + Sync + 'static,
+{
+    loop {
+        let (mut socket, _) = listener.accept().await.unwrap();
+
+        // Compartimos el reply con la tarea del cliente.
+        let reply = Arc::clone(&reply);
+
+        tokio::spawn(async move {
+            let response = reply.to_string();
+
+            // Enviamos la respuesta fija al cliente.
+            let _ = socket.write_all(response.as_bytes()).await;
+        });
+    }
+}
 
 pub async fn fixed_reply<T>(first: TcpListener, second: TcpListener, reply: T)
 where
     // `T` cannot be cloned. How do you share it between the two server tasks?
     T: Display + Send + Sync + 'static,
 {
-    todo!()
+     let reply = Arc::new(reply);
+
+    // Ejecutamos ambos servidores concurrentemente.
+    tokio::join!(
+        serve(first, Arc::clone(&reply)),
+        serve(second, Arc::clone(&reply)),
+    );
 }
 
 #[cfg(test)]
