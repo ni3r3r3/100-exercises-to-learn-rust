@@ -1,10 +1,57 @@
-use tokio::net::TcpListener;
+
+use tokio::net::{TcpListener, TcpStream};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 // TODO: write an echo server that accepts TCP connections on two listeners, concurrently.
 //  Multiple connections (on the same listeners) should be processed concurrently.
 //  The received data should be echoed back to the client.
-pub async fn echoes(first: TcpListener, second: TcpListener) -> Result<(), anyhow::Error> {
-    todo!()
+async fn handle_connection(mut socket: TcpStream) -> Result<(), anyhow::Error> {
+    let (mut reader, mut writer) = socket.split();
+
+    let mut buffer = [0u8; 1024];
+
+    loop {
+        let n = reader.read(&mut buffer).await?;
+
+        // Si el cliente cierra la conexión, terminamos.
+        if n == 0 {
+            break;
+        }
+
+        // Devolvemos al cliente los mismos datos recibidos.
+        writer.write_all(&buffer[..n]).await?;
+    }
+
+    Ok(())
+}
+
+pub async fn echoes(
+    first: TcpListener,
+    second: TcpListener,
+) -> Result<(), anyhow::Error> {
+    loop {
+        tokio::select! {
+            result = first.accept() => {
+                let (socket, _) = result?;
+
+                tokio::spawn(async move {
+                    if let Err(e) = handle_connection(socket).await {
+                        eprintln!("Error en primera conexión: {e}");
+                    }
+                });
+            }
+
+            result = second.accept() => {
+                let (socket, _) = result?;
+
+                tokio::spawn(async move {
+                    if let Err(e) = handle_connection(socket).await {
+                        eprintln!("Error en segunda conexión: {e}");
+                    }
+                });
+            }
+        }
+    }
 }
 
 #[cfg(test)]
